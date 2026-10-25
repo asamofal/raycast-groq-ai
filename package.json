@@ -1,0 +1,86 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "groq-ai",
+  "title": "Groq AI",
+  "description": "Raycast-style AI commands powered by Groq.",
+  "icon": "groq.png",
+  "author": "asamofal",
+  "categories": [
+    "Productivity"
+  ],
+  "platforms": [
+    "macOS"
+  ],
+  "license": "MIT",
+  "preferences": [
+    {
+      "name": "apiKey",
+      "title": "Groq API Key",
+      "description": "Create one at console.groq.com/keys",
+      "type": "password",
+      "required": true
+    },
+    {
+      "name": "model",
+      "title": "Model",
+      "description": "Groq model used by all commands",
+      "type": "dropdown",
+      "required": false,
+      "default": "openai/gpt-oss-120b",
+      "data": [
+        {
+          "title": "GPT OSS 120B",
+          "value": "openai/gpt-oss-120b"
+        },
+        {
+          "title": "GPT OSS 20B",
+          "value": "openai/gpt-oss-20b"
+        },
+        {
+          "title": "Llama 3.3 70B",
+          "value": "llama-3.3-70b-versatile"
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "name": "fix-spelling-grammar",
+      "title": "Fix Spelling and Grammar",
+      "description": "Correct spelling, grammar and punctuation of the selected text.",
+      "mode": "view"
+    },
+    {
+      "name": "translate",
+      "title": "Translate",
+      "description": "Translate the selected or typed text.",
+      "mode": "view",
+      "arguments": [
+        {
+          "name": "text",
+          "type": "text",
+          "placeholder": "Text (or select it)",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint"
+  },
+  "dependencies": {
+    "@raycast/api": "^2.9.0",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "eslint": "^9.39.5",
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.3"
+  }
+}
