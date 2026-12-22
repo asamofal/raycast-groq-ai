@@ -1,10 +1,11 @@
-import { Action, ActionPanel, Detail, getSelectedText, Icon, Keyboard } from "@raycast/api";
+import { Action, ActionPanel, Detail, Icon, Keyboard, LaunchProps } from "@raycast/api";
 import { useEffect, useRef, useState } from "react";
 import { escapeMarkdown, renderDiffMarkdown } from "./lib/diff";
 import { streamCompletion } from "./lib/groq";
 import { buildPrompt, FIX_SPELLING_GRAMMAR_PROMPT } from "./lib/prompts";
+import { SelectionContext } from "./lib/selection";
 
-const Command = () => {
+const Command = (props: LaunchProps<{ launchContext?: SelectionContext }>) => {
   const [selectedText, setSelectedText] = useState("");
   const [response, setResponse] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -13,33 +14,13 @@ const Command = () => {
 
   const correctedText = response.trim();
 
-  const readSelectedText = async () => {
-    if (selectedText) {
-      return selectedText;
-    }
-
-    const text = await getSelectedText();
-    setSelectedText(text);
-
-    return text;
-  };
-
-  const fixSelectedText = async () => {
+  const fixText = async (text: string) => {
     abortControllerRef.current?.abort();
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
     setResponse("");
     setErrorMessage("");
     setIsLoading(true);
-
-    let text: string;
-    try {
-      text = await readSelectedText();
-    } catch {
-      setErrorMessage("Select some text in any app, then run the command again.");
-      setIsLoading(false);
-      return;
-    }
 
     try {
       await streamCompletion({
@@ -59,10 +40,22 @@ const Command = () => {
   };
 
   useEffect(() => {
-    fixSelectedText();
+    const text = props.launchContext?.text;
+    if (text) {
+      setSelectedText(text);
+    } else {
+      setErrorMessage("Select text in any app, then run the Fix Spelling and Grammar command.");
+      setIsLoading(false);
+    }
 
     return () => abortControllerRef.current?.abort();
-  }, []);
+  }, [props.launchContext?.text]);
+
+  useEffect(() => {
+    if (selectedText) {
+      fixText(selectedText);
+    }
+  }, [selectedText]);
 
   let markdown = escapeMarkdown(response);
   if (errorMessage) {
@@ -85,7 +78,7 @@ const Command = () => {
               title="Retry"
               icon={Icon.Repeat}
               shortcut={Keyboard.Shortcut.Common.Refresh}
-              onAction={fixSelectedText}
+              onAction={() => fixText(selectedText)}
             />
           </ActionPanel>
         )

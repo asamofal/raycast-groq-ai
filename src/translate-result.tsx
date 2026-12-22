@@ -1,8 +1,9 @@
-import { Action, ActionPanel, Detail, getSelectedText, Icon, Keyboard, LaunchProps } from "@raycast/api";
+import { Action, ActionPanel, Detail, Icon, Keyboard, LaunchProps } from "@raycast/api";
 import { useCachedState } from "@raycast/utils";
 import { useEffect, useRef, useState } from "react";
 import { escapeMarkdown } from "./lib/diff";
 import { streamCompletion } from "./lib/groq";
+import { SelectionContext } from "./lib/selection";
 import {
   AUTO_TARGET,
   buildTranslationSystemPrompt,
@@ -12,7 +13,7 @@ import {
   parseTranslation,
 } from "./lib/translation";
 
-const Command = (props: LaunchProps<{ arguments: Arguments.Translate }>) => {
+const Command = (props: LaunchProps<{ launchContext?: SelectionContext }>) => {
   const [target, setTarget] = useCachedState("target-language", AUTO_TARGET);
   const [sourceText, setSourceText] = useState("");
   const [translation, setTranslation] = useState("");
@@ -72,20 +73,16 @@ const Command = (props: LaunchProps<{ arguments: Arguments.Translate }>) => {
   };
 
   useEffect(() => {
-    const typedText = props.arguments.text?.trim();
-    if (typedText) {
-      setSourceText(typedText);
+    const text = props.launchContext?.text;
+    if (text) {
+      setSourceText(text);
     } else {
-      getSelectedText()
-        .then((text) => setSourceText(text.trim()))
-        .catch(() => {
-          setErrorMessage("Select text in any app, or type it after the command name.");
-          setIsLoading(false);
-        });
+      setErrorMessage("Select text in any app, then run the Translate command.");
+      setIsLoading(false);
     }
 
     return () => abortControllerRef.current?.abort();
-  }, []);
+  }, [props.launchContext?.text]);
 
   useEffect(() => {
     if (sourceText) {

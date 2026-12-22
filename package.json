@@ -3,7 +3,7 @@
   "name": "groq-ai",
   "title": "Groq AI",
   "description": "Raycast-style AI commands powered by Groq.",
-  "icon": "groq.png",
+  "icon": "extension-icon.png",
   "author": "asamofal",
   "categories": [
     "Productivity"
@@ -48,13 +48,22 @@
       "name": "fix-spelling-grammar",
       "title": "Fix Spelling and Grammar",
       "description": "Correct spelling, grammar and punctuation of the selected text.",
+      "icon": "fix-spelling-grammar.png",
+      "mode": "no-view"
+    },
+    {
+      "name": "fix-spelling-grammar-result",
+      "title": "Fix Spelling and Grammar Result",
+      "description": "Result window. Opened by the \"Fix Spelling and Grammar\" command.",
+      "icon": "fix-spelling-grammar.png",
       "mode": "view"
     },
     {
       "name": "translate",
       "title": "Translate",
       "description": "Translate the selected or typed text.",
-      "mode": "view",
+      "icon": "translate.png",
+      "mode": "no-view",
       "arguments": [
         {
           "name": "text",
@@ -63,6 +72,13 @@
           "required": false
         }
       ]
+    },
+    {
+      "name": "translate-result",
+      "title": "Translate Result",
+      "description": "Result window. Opened by the \"Translate\" command.",
+      "icon": "translate.png",
+      "mode": "view"
     }
   ],
   "scripts": {

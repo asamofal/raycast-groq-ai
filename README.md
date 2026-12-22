@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/groq.png" width="96" alt="Groq AI icon">
+  <img src="assets/extension-icon.png" width="96" alt="Groq AI icon">
 </p>
 
 <h1 align="center">Groq AI for Raycast</h1>
@@ -88,15 +88,20 @@ GPT OSS models run with reasoning effort `low`, which keeps responses fast witho
 
 ```
 src/
-├── fix-spelling-grammar.tsx   # spellcheck command
-├── translate.tsx              # translate command
+├── fix-spelling-grammar.ts           # copies the selection, opens the result window
+├── fix-spelling-grammar-result.tsx   # spellcheck window
+├── translate.ts                      # copies the selection, opens the result window
+├── translate-result.tsx              # translation window
 └── lib/
+    ├── selection.ts           # reads the selection with ⌘C
     ├── groq.ts                # streaming chat completions over fetch
     ├── prompts.ts             # spellcheck prompt (from Raycast's built-in command)
     ├── translation.ts         # translation prompt and direction parsing
     └── diff.ts                # word-level diff rendered as markdown
 ```
 
+- **Reading the selection:** Raycast's `getSelectedText` can return an outdated selection in Chromium-based apps, so the commands press ⌘C, read the text and restore your clipboard. Assign hotkeys to **Translate** and **Fix Spelling and Grammar**, not to their **Result** windows.
+- **Claude Code in PhpStorm:** ⌘C can't copy a selection made in Claude Code's fullscreen mode, so turn on **Copy on select** in its `/config`. When ⌘C copies nothing in PhpStorm, the commands use the clipboard text.
 - **Streaming:** responses stream in over server-sent events and render as they arrive.
 - **Change highlighting:** a word-level LCS diff compares your text with the correction. Raycast strips HTML from extension markdown, so coloured text isn't possible. Inline code chips are the only highlight available. Deleted words use a combining strikethrough character, which avoids markdown edge cases around punctuation.
 - **Detected direction:** the translation prompt asks the model to start with a `Source → Target` line. The extension reads that line for the footer and hides it from the translation.
